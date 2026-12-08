@@ -1869,9 +1869,10 @@ TEST_F(ElementsTest, ToStringRoundsLikeItPrints) {
 TEST_F(ElementsTest, RoundedEqualScalesWithTheValues) {
   const Motor r{Motor::Rotation(90_deg, BiVector::LineFromPoints(0, 0, 0, 0, 0, 1))};
 
-  // Exact == fails after float arithmetic, RoundedEqual is the way to compare.
+  // After float arithmetic the result may be a few ulps off (how far depends
+  // on the platform's sin/cos and on FMA contraction, on some it is exact),
+  // so exact == is unreliable and RoundedEqual is the way to compare.
   const TriVector moved{(r * TriVector::Point(1, 0, 0) * ~r).Grade3()};
-  EXPECT_NE(moved, TriVector::Point(0, 1, 0));
   EXPECT_TRUE(moved.RoundedEqual(TriVector::Point(0, 1, 0)));
 
   // Large coordinates: the float error is far above 1e-5 in absolute terms.
